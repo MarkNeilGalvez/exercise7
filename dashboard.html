@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Extra dashboard styles */
+        .dashboard-header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .dashboard-content {
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .features {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .feature-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1>Welcome to Your Dashboard</h1>
+        <p>You have successfully logged in!</p>
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="user-info">
+            <h3>👤 User Information</h3>
+            <p id="userEmail">Loading...</p>
+            <p><small>Login time: <span id="loginTime"></span></small></p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h4>📊 Stats</h4>
+                <p>View your account statistics and activity.</p>
+            </div>
+            <div class="feature-card">
+                <h4>⚙️ Settings</h4>
+                <p>Manage your account preferences.</p>
+            </div>
+            <div class="feature-card">
+                <h4>📝 Profile</h4>
+                <p>Update your personal information.</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // Display user info
+        const userEmail = localStorage.getItem('userEmail') || "guest@example.com";
+        document.getElementById('userEmail').textContent = `Email: ${userEmail}`;
+        
+        // Show login time
+        const now = new Date();
+        document.getElementById('loginTime').textContent = now.toLocaleString();
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('userEmail');
+            alert("Logged out successfully!");
+            window.location.href = "index.html";
+        }
+        
+        // Simple protection - if no email in storage, redirect to login
+        if(!localStorage.getItem('userEmail')) {
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>
