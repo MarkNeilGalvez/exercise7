@@ -17,11 +17,13 @@
             <button type="submit">Register</button>
         </form>
         <p class="link-text">Already have an account? <a href="index.html">Login here</a></p>
-        <p class="note">(For demo: just redirects to login page.)</p>
+        <p class="note">(Using Firebase Authentication)</p>
     </div>
 
-    <script>
-        document.getElementById('registerForm').addEventListener('submit', function(e) {
+    <script type="module">
+        import { registerUser } from './auth.js';
+        
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const name = document.getElementById('fullName').value;
@@ -45,20 +47,26 @@
                 return;
             }
             
-            // Store user data (for demo)
-            const userData = {
-                name: name,
-                email: email,
-                password: password
-            };
-            localStorage.setItem('userData', JSON.stringify(userData));
+            // Show loading
+            const button = this.querySelector('button');
+            const originalText = button.textContent;
+            button.textContent = "Creating account...";
+            button.disabled = true;
             
-            alert("Registration successful! Redirecting to login...");
+            // Firebase registration
+            const result = await registerUser(email, password, name);
             
-            // Redirect to login page after 1 second
-            setTimeout(() => {
-                window.location.href = "index.html";
-            }, 1000);
+            if(result.success) {
+                alert("Registration successful! Redirecting to login...");
+                // Redirect to login page
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1500);
+            } else {
+                button.textContent = originalText;
+                button.disabled = false;
+                alert("Registration failed: " + result.error);
+            }
         });
     </script>
 </body>

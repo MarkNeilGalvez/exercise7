@@ -5,40 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Extra dashboard styles */
-        .dashboard-header {
-            background: #007bff;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-        .dashboard-content {
-            padding: 30px;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .user-info {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 30px;
-        }
-        .features {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        .feature-card {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px;
-            flex: 1;
-            min-width: 200px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-    </style>
 </head>
 <body>
     <div class="dashboard-header">
@@ -68,31 +34,118 @@
             </div>
         </div>
         
+        <!-- EXERCISE 8: Database GET/POST Section -->
+        <div class="database-section">
+            <h3>📋 Items Database (Exercise 8: GET/POST API)</h3>
+            
+            <div class="data-form">
+                <h4>POST - Add New Item</h4>
+                <form id="addDataForm">
+                    <input type="text" id="itemTitle" placeholder="Item title" required>
+                    <textarea id="itemContent" placeholder="Item content" rows="3"></textarea>
+                    <button type="submit">Add Item to Database</button>
+                </form>
+            </div>
+            
+            <div class="data-list">
+                <h4>GET - All Items (<span id="itemCount">0</span> items)</h4>
+                <div id="dataList">
+                    <p>Loading data from database...</p>
+                </div>
+            </div>
+        </div>
+        
         <div style="text-align: center; margin-top: 40px;">
             <button onclick="logout()" class="logout-btn">Logout</button>
         </div>
     </div>
 
-    <script>
-        // Display user info
-        const userEmail = localStorage.getItem('userEmail') || "guest@example.com";
-        document.getElementById('userEmail').textContent = `Email: ${userEmail}`;
+    <script type="module">
+        import { logoutUser } from './auth.js';
+        import { getAllData, addData } from './database.js';
         
-        // Show login time
-        const now = new Date();
-        document.getElementById('loginTime').textContent = now.toLocaleString();
+        // Check if user is logged in
+        const userEmail = localStorage.getItem('userEmail');
+        if(!userEmail) {
+            window.location.href = "index.html";
+        }
+        
+        // Display user info
+        document.getElementById('userEmail').textContent = `Email: ${userEmail}`;
+        document.getElementById('loginTime').textContent = new Date().toLocaleString();
+        
+        // GET all data when page loads (Exercise 8 requirement)
+        async function loadData() {
+            const result = await getAllData();
+            const dataList = document.getElementById('dataList');
+            const itemCount = document.getElementById('itemCount');
+            
+            if(result.success) {
+                itemCount.textContent = result.data.length;
+                
+                if(result.data.length === 0) {
+                    dataList.innerHTML = '<p class="no-data">No items yet. Add your first item below!</p>';
+                } else {
+                    dataList.innerHTML = result.data.map(item => `
+                        <div class="data-item">
+                            <h4>${item.title || 'Untitled'}</h4>
+                            <p>${item.content || 'No content'}</p>
+                            <small>Created: ${new Date(item.createdAt).toLocaleDateString()}</small>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                dataList.innerHTML = `<p class="error">Error loading data: ${result.error}</p>`;
+            }
+        }
+        
+        // POST new data (Exercise 8 requirement)
+        document.getElementById('addDataForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('itemTitle').value;
+            const content = document.getElementById('itemContent').value;
+            
+            if(!title.trim()) {
+                alert("Title is required");
+                return;
+            }
+            
+            const button = this.querySelector('button');
+            const originalText = button.textContent;
+            button.textContent = "Adding...";
+            button.disabled = true;
+            
+            const result = await addData({
+                title: title,
+                content: content,
+                userEmail: userEmail
+            });
+            
+            if(result.success) {
+                alert("Item added successfully!");
+                document.getElementById('itemTitle').value = '';
+                document.getElementById('itemContent').value = '';
+                loadData(); // Refresh the list
+            } else {
+                alert("Error adding item: " + result.error);
+            }
+            
+            button.textContent = originalText;
+            button.disabled = false;
+        });
         
         // Logout function
-        function logout() {
-            localStorage.removeItem('userEmail');
-            alert("Logged out successfully!");
-            window.location.href = "index.html";
-        }
+        window.logout = async function() {
+            const result = await logoutUser();
+            if(result.success) {
+                alert("Logged out successfully!");
+                window.location.href = "index.html";
+            }
+        };
         
-        // Simple protection - if no email in storage, redirect to login
-        if(!localStorage.getItem('userEmail')) {
-            window.location.href = "index.html";
-        }
+        // Load data on page load
+        loadData();
     </script>
 </body>
 </html>

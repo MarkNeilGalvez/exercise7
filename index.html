@@ -15,27 +15,39 @@
             <button type="submit">Login</button>
         </form>
         <p class="link-text">Don't have an account? <a href="register.html">Register here</a></p>
-        <p class="note">(For demo: any email/password works. Redirects to dashboard.)</p>
+        <p class="note">(Using Firebase Authentication)</p>
     </div>
 
-    <script>
-        // Simple login - no validation, just redirect
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault(); // Prevent form from actually submitting
+    <script type="module">
+        import { loginUser } from './auth.js';
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
             
-            // Get values (not actually checking them)
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             
-            // Simple validation
-            if(email && password) {
-                // Store email to show on dashboard (using localStorage)
-                localStorage.setItem('userEmail', email);
-                
+            if(!email || !password) {
+                alert("Please fill in both fields");
+                return;
+            }
+            
+            // Show loading
+            const button = this.querySelector('button');
+            const originalText = button.textContent;
+            button.textContent = "Logging in...";
+            button.disabled = true;
+            
+            // Firebase login
+            const result = await loginUser(email, password);
+            
+            if(result.success) {
                 // Redirect to dashboard
                 window.location.href = "dashboard.html";
             } else {
-                alert("Please fill in both fields");
+                button.textContent = originalText;
+                button.disabled = false;
+                alert("Login failed: " + result.error);
             }
         });
     </script>
